@@ -24,7 +24,7 @@ const VERSION_KEY = "app-version";
 const VERSION_CHECK_INTERVAL = 30000;
 
 export const PWAProvider: React.FC<PWAProviderProps> = ({ children }) => {
-  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [isOffline, setIsOffline] = useState(false);
   const [canUpdate, setCanUpdate] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<string | null>(null);
   const currentBuildId = useRef<string | null>(null);
@@ -91,15 +91,14 @@ export const PWAProvider: React.FC<PWAProviderProps> = ({ children }) => {
 
   // === Offline detection ===
   useEffect(() => {
-    const goOnline = () => setIsOffline(false);
-    const goOffline = () => setIsOffline(true);
-
-    window.addEventListener("online", goOnline);
-    window.addEventListener("offline", goOffline);
+    const update = () => setIsOffline(!navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
 
     return () => {
-      window.removeEventListener("online", goOnline);
-      window.removeEventListener("offline", goOffline);
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
     };
   }, []);
 

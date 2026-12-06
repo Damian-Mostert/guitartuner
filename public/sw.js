@@ -1,9 +1,10 @@
 // public/sw.js
 
-const CACHE_NAME = 'nextjs-offline-cache-v2';
+const CACHE_NAME = 'nextjs-offline-cache-v3';
 const URLS_TO_CACHE = [
 	'/',
 	'/terms',
+	'/settings',
 	'/logo.webp',
 	'/icons/12-string.webp',
 	'/icons/7-string.webp',
