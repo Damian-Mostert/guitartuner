@@ -26,13 +26,14 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
 			<body
+				suppressHydrationWarning
 				className={`${geistSans.variable} ${geistMono.variable} relative antialiased`}
 			>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("theme");if(t==="Dark"||t==="Light"){document.body.setAttribute("theme",t);document.documentElement.style.colorScheme=t==="Dark"?"dark":"light";}else{document.body.setAttribute("theme","Light");document.documentElement.style.colorScheme="light";}}catch(e){document.body.setAttribute("theme","Light");}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("theme");if(t!=="Dark"&&t!=="Light"){t="Light";}document.body.setAttribute("theme",t);document.documentElement.style.colorScheme=t==="Dark"?"dark":"light";}catch(e){document.body.setAttribute("theme","Light");document.documentElement.style.colorScheme="light";}})();`,
           }}
         />
         <ThemeProvider>
