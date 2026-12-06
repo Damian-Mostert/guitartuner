@@ -31,23 +31,20 @@ const GuitarTuner: React.FC = () => {
 
 	return (
 		<PitchProvider autoDetect={autoDetect} targetFreq={autoDetect ? -1 : selectedNote?.frequency ?? -1} notes={currentTuning.notes}>
-			<main className="w-screen h-screen overflow-hidden flex items-end lg:items-center justify-center">
-				<Image priority width={600} height={600} alt={currentTuning.name} className="absolute h-[90vh] lg:rotate-45 left-0 object-contain object-top-left lg:object-bottom-left" src={currentTuning.icon}/>
-				<div className="p-4 pb-10 pb-4">
-					<div className="p-4 relative z-50 rounded-2xl shadow-2xl border border-zinc-300 w-full max-w-md" style={{
-						background:"#FFFFFF50",
-						backdropFilter:"blur(4px)"
-					}}>
-						<Image priority width={80} height={80} alt="Guitartuner.co.za" className="mx-auto mb-2 w-auto h-20" src="/logo.webp"/>
-						<div className="mb-6 flex w-full gap-2 items-center">
-							<label className="block font-semibold">Instrument</label>
+			<main className="relative flex h-screen w-screen items-end justify-center overflow-hidden bg-background text-foreground lg:items-center">
+				<Image priority width={600} height={600} alt={currentTuning.name} className="absolute left-0 h-[90vh] object-contain object-top-left lg:rotate-45 lg:object-bottom-left" src={currentTuning.icon}/>
+				<div className="p-4 pb-10">
+					<div className="relative z-40 w-full max-w-md rounded-2xl border border-glass-border bg-surface-glass p-4 shadow-[var(--shadow-elevated)] backdrop-blur-[var(--backdrop-blur)]">
+						<Image priority width={80} height={80} alt="Guitartuner.co.za" className="mx-auto mb-2 h-20 w-auto" src="/logo.webp"/>
+						<div className="mb-6 flex w-full items-center gap-2">
+							<label className="block font-semibold text-foreground">Instrument</label>
 							<select
 								value={tuningType}
 								onChange={(e) => {
 									setTuningType(e.target.value);
 									setSelectedNote(null);
 								}}
-								className="bg-white p-2 rounded w-full border border-zinc-300 focus:ring-2 focus:ring-blue-500"
+								className="w-full rounded border border-input bg-card p-2 text-card-foreground focus:outline-none focus:ring-2 focus:ring-ring"
 							>
 								{Object.entries(tunings).map(([key, value]) => (
 									<option key={key} value={key}>
@@ -57,12 +54,12 @@ const GuitarTuner: React.FC = () => {
 							</select>
 						</div>
 
-						<div className="mb-6 flex items-center gap-2 px-1 w-full lg:w-max"> 
+						<div className="mb-6 flex w-full items-center gap-2 px-1 lg:w-max"> 
 							<button onClick={()=>{
 								setAutoDetect(!autoDetect); 
-							}} className="font-semibold text-zinc-900 cursor-pointe flex items-center gap-2">
+							}} className="cursor-pointe flex items-center gap-2 font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 								Auto Detect
-								{autoDetect?<CircleCheck/>:<Circle/>}
+								{autoDetect?<CircleCheck className="text-primary"/>:<Circle className="text-muted-foreground"/>}
 							</button>
 						</div>
 						{!autoDetect && (
@@ -75,7 +72,7 @@ const GuitarTuner: React.FC = () => {
               />
 						)}
 
-						<div className="bg-white rounded-xl border border-zinc-300 p-4 mt-4">
+						<div className="mt-4 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-[var(--shadow-subtle)]">
 							<PitchDetector
 								label={
 									autoDetect
@@ -88,18 +85,18 @@ const GuitarTuner: React.FC = () => {
 							/>
 						</div>
 						<div className="mt-4 text-center">
-							<a href="/terms" className="text-sm text-zinc-600 underline hover:text-zinc-800">
+							<a href="/terms" className="text-sm text-muted-foreground underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 								Terms &amp; Conditions
 							</a>
 						</div>
 					</div> 
 				</div> 
-        <div  className="absolute top-4 right-4 z-50">
-          {isOffline ? <div className="p-2 bg-blue-200 rounded-md">
+        <div className="absolute top-16 right-2 z-40">
+          {isOffline ? <div className="rounded-md border border-border bg-info-muted p-2 text-sm text-foreground shadow-[var(--shadow-subtle)]">
               You are offline
           </div>:<>
-            {canUpdate && <div className="p-2 bg-amber-200 rounded-md">
-                Update available {updateInfo} <button onClick={update} className="bg-white hover:bg-blue-400 hover:text-white text-zinc-600 border-zinc-200 p-2 rounded-md">Update</button>
+            {canUpdate && <div className="rounded-md border border-border bg-warning-muted p-2 text-sm text-foreground shadow-[var(--shadow-subtle)]">
+                Update available {updateInfo} <button onClick={update} className="ml-2 rounded-md border border-border bg-card px-2 py-1 text-card-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Update</button>
             </div>}
           </>}
         </div>
