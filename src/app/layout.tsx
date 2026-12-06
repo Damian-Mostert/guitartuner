@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { SettingsProvider } from "@/context/SettingsContext";
 import ThemeToggle from "@/components/ThemeToggle";
 import SettingsLink from "@/components/SettingsLink";
+import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -43,6 +44,7 @@ export default function RootLayout({
                   <ThemeToggle />
                 </div>
                 {children}
+                <PwaInstallPrompt />
               </TunerProvider>
             </PWAProvider>
           </SettingsProvider>
