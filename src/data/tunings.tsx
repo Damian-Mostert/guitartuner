@@ -214,6 +214,14 @@ const tunings: Record<string, { name: string;soundType:string;icon:string; notes
       { label: "G5", frequency: 783.99 },
     ],
   },
+  tuningFork: {
+    name: "Tuning Fork",
+    icon:"/icons/guitar.webp",
+    soundType:"tuningFork",
+    notes: [
+      { label: "A4", frequency: 440.0 },
+    ],
+  },
 };
 
 export default tunings;

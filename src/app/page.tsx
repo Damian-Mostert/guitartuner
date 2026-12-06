@@ -9,6 +9,7 @@ import Image from "next/image";
 import { PitchProvider } from "@/context/PitchContext";
 import { usePWA } from "@/context/PwaContext";
 import StringInstrumentDisplay from "@/components/stringInstrumentDisplay";
+import TuningFork from "@/components/tuningFork";
 
 const GuitarTuner: React.FC = () => {
 	const {
@@ -54,6 +55,7 @@ const GuitarTuner: React.FC = () => {
 							</select>
 						</div>
 
+						{tuningType !== "tuningFork" && (
 						<div className="mb-6 flex w-full items-center gap-2 px-1 lg:w-max"> 
 							<button onClick={()=>{
 								setAutoDetect(!autoDetect); 
@@ -62,6 +64,11 @@ const GuitarTuner: React.FC = () => {
 								{autoDetect?<CircleCheck className="text-primary"/>:<Circle className="text-muted-foreground"/>}
 							</button>
 						</div>
+						)}
+						{tuningType === "tuningFork" ? (
+							<TuningFork />
+						) : (
+							<>
 						{!autoDetect && (
 							<StringInstrumentDisplay
                 notes={currentTuning.notes}
@@ -84,6 +91,8 @@ const GuitarTuner: React.FC = () => {
 								autoDetect={autoDetect}
 							/>
 						</div>
+							</>
+						)}
 						<div className="mt-4 text-center">
 							<a href="/terms" className="text-sm text-muted-foreground underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 								Terms &amp; Conditions
