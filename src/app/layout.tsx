@@ -5,7 +5,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { TunerProvider } from "@/context/TunerContext";
 import { PWAProvider } from "@/context/PwaContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { SettingsProvider } from "@/context/SettingsContext";
 import ThemeToggle from "@/components/ThemeToggle";
+import SettingsLink from "@/components/SettingsLink";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -33,12 +35,17 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>
-          <PWAProvider>
-            <TunerProvider>
-              <ThemeToggle />
-              {children}
-            </TunerProvider>
-          </PWAProvider>
+          <SettingsProvider>
+            <PWAProvider>
+              <TunerProvider>
+                <div className="absolute top-2 right-2 z-50 flex items-center gap-2">
+                  <SettingsLink />
+                  <ThemeToggle />
+                </div>
+                {children}
+              </TunerProvider>
+            </PWAProvider>
+          </SettingsProvider>
         </ThemeProvider>
 			</body>
 		</html>

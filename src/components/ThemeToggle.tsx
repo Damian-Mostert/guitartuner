@@ -49,7 +49,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="absolute top-2 right-2 z-50 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface-glass text-foreground shadow-subtle backdrop-blur transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface-glass text-foreground shadow-subtle backdrop-blur transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {isDark ? <SunIcon /> : <MoonIcon />}
     </button>
