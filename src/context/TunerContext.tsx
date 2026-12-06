@@ -2,6 +2,7 @@
 
 import {
 	createContext,
+	useCallback,
 	useContext,
 	useState,
 	useEffect,
@@ -10,6 +11,7 @@ import {
 } from "react";
 
 import tunings from "@/data/tunings";
+import { useSettings } from "@/context/SettingsContext";
 
 type Note = {
 	label: string;
@@ -30,19 +32,18 @@ type TunerContextType = {
 const TunerContext = createContext<TunerContextType | undefined>(undefined);
 
 export const TunerProvider = ({ children }: { children: ReactNode }) => {
+	const { settings, updateSetting } = useSettings();
 	const [tuningType, setTuningTypeState] = useState<keyof typeof tunings>("standard");
 	const [selectedNote, setSelectedNoteState] = useState<Note | null>(null);
-	const [autoDetect, setAutoDetectState] = useState(true);
 
 	const setTuningType = (type: keyof typeof tunings) => {
 		setTuningTypeState(type);
 		localStorage.setItem("tuningType", type);
 	};
 
-	const setAutoDetect = (value: boolean) => {
-		setAutoDetectState(value);
-		localStorage.setItem("autoDetect", JSON.stringify(value));
-	};
+	const setAutoDetect = useCallback((value: boolean) => {
+		updateSetting("autoTuningDetection", value);
+	}, [updateSetting]);
 
 	const setSelectedNote = (note: Note | null) => {
 		setSelectedNoteState(note);
@@ -55,21 +56,16 @@ export const TunerProvider = ({ children }: { children: ReactNode }) => {
 
 	useEffect(() => {
 		const storedTuning = localStorage.getItem("tuningType");
-		const storedAutoDetect = localStorage.getItem("autoDetect");
 		const storedNote = localStorage.getItem("selectedNote");
 
 		if (storedTuning && storedTuning in tunings) {
 			setTuningTypeState(storedTuning as keyof typeof tunings);
 		}
 
-		if (storedAutoDetect !== null) {
-			setAutoDetectState(JSON.parse(storedAutoDetect));
-		}
-
 		if (storedNote) {
 			try {
 				const parsedNote = JSON.parse(storedNote);
-				if (parsedNote.label && typeof parsedNote.frequency === "number") {
+				if (parsedNote && typeof parsedNote.label === "string" && typeof parsedNote.frequency === "number" && Number.isFinite(parsedNote.frequency)) {
 					setSelectedNoteState(parsedNote);
 				}
 			} catch {
@@ -79,13 +75,13 @@ export const TunerProvider = ({ children }: { children: ReactNode }) => {
 	}, []);
 
 	useEffect(() => {
-		if (!autoDetect) {
+		if (!settings.autoTuningDetection) {
 			const firstNote = tunings[tuningType].notes[0];
 			setSelectedNote(firstNote);
 		} else {
 			setSelectedNote(null);
 		}
-	}, [tuningType, autoDetect]);
+	}, [tuningType, settings.autoTuningDetection]);
 
 	const currentTuning = tunings[tuningType];
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -141,7 +137,7 @@ export const TunerProvider = ({ children }: { children: ReactNode }) => {
 				currentTuning,
 				selectedNote,
 				setSelectedNote,
-				autoDetect,
+				autoDetect: settings.autoTuningDetection,
 				setAutoDetect,
 				playTone,
 			}}

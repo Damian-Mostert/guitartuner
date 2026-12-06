@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { usePitch } from "@/context/PitchContext";
+import { useSettings } from "@/context/SettingsContext";
 
 interface PitchDetectorProps {
   label: string;
@@ -11,8 +12,49 @@ const PitchDetectorComponent: React.FC<PitchDetectorProps> = ({
   autoDetect = false,
 }) => {
    const { currentFreq, direction, detectedNote, diff } = usePitch();
+  const { settings } = useSettings();
+  const wasPerfectRef = useRef(false);
+  const feedbackCtxRef = useRef<AudioContext | null>(null);
 
   const needlePosition = Math.max(-115, Math.min(115, diff * 10)); // clamp between -50 and 50
+
+  useEffect(() => {
+    const isPerfect = direction === "Perfect";
+    if (isPerfect && !wasPerfectRef.current && settings.soundFeedback) {
+      try {
+        const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+        if (!feedbackCtxRef.current || feedbackCtxRef.current.state === "closed") {
+          feedbackCtxRef.current = new AudioCtx();
+        }
+        const ctx = feedbackCtxRef.current;
+        if (ctx.state === "suspended") {
+          void ctx.resume();
+        }
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.2);
+      } catch {
+        // Ignore audio feedback failures (autoplay/unsupported browser).
+      }
+    }
+    wasPerfectRef.current = isPerfect;
+  }, [direction, settings.soundFeedback]);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackCtxRef.current && feedbackCtxRef.current.state !== "closed") {
+        void feedbackCtxRef.current.close();
+      }
+    };
+  }, []);
 
   const getColor = () => {
     if (direction === "Perfect") return "bg-success";
