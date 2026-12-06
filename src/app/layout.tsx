@@ -4,6 +4,8 @@ import "@/styles/globals.css";
 import { Geist, Geist_Mono } from "next/font/google";
 import { TunerProvider } from "@/context/TunerContext";
 import { PWAProvider } from "@/context/PwaContext";
+import { ThemeProvider } from "@/context/ThemeContext";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -23,13 +25,21 @@ export default function RootLayout({
 	return (
 		<html lang="en">
 			<body
-				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+				className={`${geistSans.variable} ${geistMono.variable} relative antialiased`}
 			>
-        <PWAProvider>
-          <TunerProvider>
-            {children}
-          </TunerProvider>
-        </PWAProvider>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("theme");if(t==="Dark"||t==="Light"){document.body.setAttribute("theme",t);document.documentElement.style.colorScheme=t==="Dark"?"dark":"light";}else{document.body.setAttribute("theme","Light");document.documentElement.style.colorScheme="light";}}catch(e){document.body.setAttribute("theme","Light");}})();`,
+          }}
+        />
+        <ThemeProvider>
+          <PWAProvider>
+            <TunerProvider>
+              <ThemeToggle />
+              {children}
+            </TunerProvider>
+          </PWAProvider>
+        </ThemeProvider>
 			</body>
 		</html>
 	);
